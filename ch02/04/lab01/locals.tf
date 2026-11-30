@@ -21,7 +21,7 @@ locals {
   }
 
   instance = {
-    name = "ssm_test"
+    name = "ssm-test"
 
     ami           = "ami-0c003e98ceffee43e"
     instance_type = "t3.small"

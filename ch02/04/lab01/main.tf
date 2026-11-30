@@ -46,7 +46,7 @@ resource "aws_security_group" "instance" {
   }
 }
 
-resource "aws_instance" "ssm-test" {
+resource "aws_instance" "ssm_test" {
   ami           = local.instance.ami
   instance_type = local.instance.instance_type
 
