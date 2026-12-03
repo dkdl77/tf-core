@@ -13,7 +13,3 @@ output "sg" {
     name = aws_security_group.instance.name
   }
 }
-
-output "subents" {
-  value = data.aws_subnets.default
-}

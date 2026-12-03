@@ -3,9 +3,8 @@ resource "aws_iam_role" "instance" {
 
   assume_role_policy = local.iamrole.assume_role_policy
 
-
   tags = {
-    Name = "${local.namespace}-iamrole-instance"
+    Name = "${local.namespace}-iamrole-${local.iamrole.name}"
   }
 }
 

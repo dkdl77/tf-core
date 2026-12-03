@@ -21,7 +21,7 @@ locals {
   }
 
   instance = {
-    name = "ssm-test"
+    name = "ssm-test2"
 
     ami           = "ami-0c003e98ceffee43e"
     instance_type = var.instance_type
