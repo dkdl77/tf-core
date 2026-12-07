@@ -1,53 +1,38 @@
-resource "aws_iam_role" "ssm" {
-  name               = local.names.role
-  assume_role_policy = data.aws_iam_policy_document.ec2_assume.json
+module "network" {
+  source = "./modules/network"
 
-  tags = { Name = local.names.role }
+  namespace      = local.namespace
+  vpc_cidr_block = local.infra.vpc.cidr_block
 }
 
-resource "aws_iam_role_policy_attachment" "ssm" {
-  role       = aws_iam_role.ssm.name
-  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+module "platform" {
+  source = "./modules/platform"
+
+  namespace = local.namespace
+  vpc_id    = module.network.vpc["main"].id
+
+  lb_subnets           = [module.network.subnet["public-a"].id, module.network.subnet["public-c"].id]
+  lb_listener_port     = local.infra.lb.listener_port
+  lb_target_group_port = local.infra.lt.service_port
+  lb_health_check_path = local.infra.lb.health_check_path
 }
 
-resource "aws_iam_instance_profile" "ssm" {
-  name = local.names.profile
-  role = aws_iam_role.ssm.name
+module "workload" {
+  source = "./modules/workload"
 
-  tags = { Name = local.names.profile }
-}
+  namespace = local.namespace
+  vpc_id    = module.network.vpc["main"].id
 
-resource "aws_security_group" "app" {
-  name        = local.names.sg
-  description = "ticket app service port only"
-  vpc_id      = data.aws_vpc.default.id
+  subnets               = [module.network.subnet["private-a"].id, module.network.subnet["private-c"].id]
+  lb_security_group_id  = module.platform.security_group["lb"].id
+  target_group_arns     = [module.platform.target_group["app"].arn]
+  instance_profile_name = module.platform.instance_profile["ec2"].name
 
-  tags = { Name = local.names.sg }
-}
-
-resource "aws_vpc_security_group_ingress_rule" "app" {
-  security_group_id = aws_security_group.app.id
-  cidr_ipv4         = "0.0.0.0/0"
-  from_port         = var.service_port
-  to_port           = var.service_port
-  ip_protocol       = "tcp"
-}
-
-resource "aws_vpc_security_group_egress_rule" "all" {
-  security_group_id = aws_security_group.app.id
-  cidr_ipv4         = "0.0.0.0/0"
-  ip_protocol       = "-1"
-}
-
-resource "aws_instance" "app" {
-  ami                         = data.aws_ami.al2023.id
-  instance_type               = var.instance_type
-  subnet_id                   = sort(data.aws_subnets.default.ids)[0]
-  vpc_security_group_ids      = [aws_security_group.app.id]
-  iam_instance_profile        = aws_iam_instance_profile.ssm.name
-  associate_public_ip_address = true
-  user_data_base64            = local.user_data_base64
-  user_data_replace_on_change = true
-
-  tags = { Name = local.names.ec2 }
+  service_port     = local.infra.lt.service_port
+  instance_type    = local.infra.lt.instance_type
+  min_size         = local.infra.asg.min_size
+  max_size         = local.infra.asg.max_size
+  desired_capacity = local.infra.asg.desired_capacity
+  deploy_version   = local.infra.asg.deploy_version
+  git_branch       = "next"
 }

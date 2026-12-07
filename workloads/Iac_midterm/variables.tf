@@ -23,7 +23,7 @@ variable "instance_type" {
 variable "app_version" {
   description = "배포 버전 (바꾸면 user_data가 바뀌어 인스턴스가 교체된다)"
   type        = string
-  default     = "1.0.0"
+  default     = "1.0.1"
 
   validation {
     condition     = can(regex("^[0-9]+\\.[0-9]+\\.[0-9]+$", var.app_version))

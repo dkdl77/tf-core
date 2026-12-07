@@ -4,16 +4,23 @@ locals {
 
   namespace = local.project
 
-  names = {
-    role    = "${local.namespace}-role-ssm"
-    profile = "${local.namespace}-profile-ssm"
-    sg      = "${local.namespace}-sg-app"
-    ec2     = "${local.namespace}-ec2-app"
+  infra = {
+    vpc = {
+      cidr_block = "10.0.0.0/16"
+    }
+    lb = {
+      listener_port     = 80
+      health_check_path = "/healthz"
+    }
+    lt = {
+      service_port  = var.service_port
+      instance_type = var.instance_type
+    }
+    asg = {
+      min_size         = 2
+      max_size         = 3
+      desired_capacity = 2
+      deploy_version   = var.app_version
+    }
   }
-
-  user_data_base64 = base64encode(templatefile("templates/user_data.sh.tpl", {
-    service_port = var.service_port
-    git_branch   = "next"
-    app_version  = var.app_version
-  }))
 }

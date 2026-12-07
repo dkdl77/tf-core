@@ -1,7 +1,6 @@
-output "app" {
+output "endpoint" {
   value = {
-    instance_id = aws_instance.app.id
-    public_ip   = aws_instance.app.public_ip
-    url         = "http://${aws_instance.app.public_ip}:${var.service_port}"
+    url = "http://${module.platform.lb["main"].dns_name}"
+    asg = module.workload.asg["app"].name
   }
 }
