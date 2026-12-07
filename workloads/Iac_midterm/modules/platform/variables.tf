@@ -18,6 +18,3 @@ variable "lb_target_group_port" {
   type = number
 }
 
-variable "lb_health_check_path" {
-  type = string
-}

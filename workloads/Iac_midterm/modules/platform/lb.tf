@@ -39,7 +39,7 @@ resource "aws_lb_target_group" "app" {
   deregistration_delay = 30
 
   health_check {
-    path                = var.lb_health_check_path
+    path                = local.health_check.path
     matcher             = "200"
     interval            = 15
     healthy_threshold   = 2

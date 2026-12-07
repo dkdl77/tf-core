@@ -14,7 +14,6 @@ module "platform" {
   lb_subnets           = [module.network.subnet["public-a"].id, module.network.subnet["public-c"].id]
   lb_listener_port     = local.infra.lb.listener_port
   lb_target_group_port = local.infra.lt.service_port
-  lb_health_check_path = local.infra.lb.health_check_path
 }
 
 module "workload" {
