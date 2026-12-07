@@ -46,6 +46,8 @@ resource "aws_instance" "app" {
   vpc_security_group_ids      = [aws_security_group.app.id]
   iam_instance_profile        = aws_iam_instance_profile.ssm.name
   associate_public_ip_address = true
+  user_data_base64            = local.user_data_base64
+  user_data_replace_on_change = true
 
   tags = { Name = local.names.ec2 }
 }
