@@ -9,7 +9,7 @@ terraform {
   }
 
   backend "s3" {
-    bucket       = "tf-core-tfstate-kdt24"   #상태를 저장하는 프로젝트 버킷
+    bucket       = "tf-core-tfstate-kdt24"                    #상태를 저장하는 프로젝트 버킷
     key          = "10.03/lab01/infra/core/terraform.tfstate" #상태는 생명주기 별로 갖고 있음 (변경 대상이 됨)
     region       = "ap-northeast-2"
     encrypt      = true
